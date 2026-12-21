@@ -149,8 +149,11 @@ assert n5 >= 1
 new_action_pads = '''			Item {
 				id: customPadBankTracker
 				property bool beatJumpPadsActive: false
-				property bool stemsArmed: false
-				readonly property bool isStemsNow: deckConfig.inDJMode && deckConfig.padsModeIsStems && !beatJumpPadsActive
+				readonly property bool rawStems: deckConfig.inDJMode && deckConfig.padsModeIsStems
+				readonly property bool isStemsNow: rawStems && !beatJumpPadsActive
+				onRawStemsChanged: {
+					if (rawStems) beatJumpPadsActive = false;
+				}
 				onIsStemsNowChanged: {
 					if (deckConfig.name === "Left") momentaryKeyShift.deck1Stems = isStemsNow;
 					else if (deckConfig.name === "Right") momentaryKeyShift.deck2Stems = isStemsNow;
@@ -164,17 +167,10 @@ new_action_pads = '''			Item {
 					output: QtObject {
 						function setValue(c, p, e) {
 							if (!e || !p) return;
-							if (globalConfig.shift) {
-								if (customPadBankTracker.stemsArmed) {
-									customPadBankTracker.beatJumpPadsActive = true;
-									customPadBankTracker.stemsArmed = false;
-								} else {
-									customPadBankTracker.beatJumpPadsActive = false;
-									customPadBankTracker.stemsArmed = true;
-								}
+							if (globalConfig.shift && deckConfig.padsModeIsStems && !customPadBankTracker.beatJumpPadsActive) {
+								customPadBankTracker.beatJumpPadsActive = true;
 							} else {
 								customPadBankTracker.beatJumpPadsActive = false;
-								customPadBankTracker.stemsArmed = false;
 							}
 						}
 					}
@@ -185,10 +181,7 @@ new_action_pads = '''			Item {
 						channel: deckConfig.midiChannel; note: modelData; enabled: deckConfig.inDJMode
 						output: QtObject {
 							function setValue(c, p, e) {
-								if (e && p) {
-									customPadBankTracker.beatJumpPadsActive = false;
-									customPadBankTracker.stemsArmed = false;
-								}
+								if (e && p) customPadBankTracker.beatJumpPadsActive = false;
 							}
 						}
 					}
