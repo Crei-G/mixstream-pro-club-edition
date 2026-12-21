@@ -149,29 +149,47 @@ assert n5 >= 1
 new_action_pads = '''			Item {
 				id: customPadBankTracker
 				property bool beatJumpPadsActive: false
-				readonly property bool isStemsNow: deckConfig.inDJMode && deckConfig.padsModeIsStems
-				readonly property bool isCueNow: deckConfig.inDJMode && deckConfig.padsModeIsCue
+				property bool stemsArmed: false
+				readonly property bool isStemsNow: deckConfig.inDJMode && deckConfig.padsModeIsStems && !beatJumpPadsActive
 				onIsStemsNowChanged: {
-					if (isStemsNow) {
-						beatJumpPadsActive = false;
-					} else if (isCueNow && globalConfig.shift) {
-						beatJumpPadsActive = true;
-					}
 					if (deckConfig.name === "Left") momentaryKeyShift.deck1Stems = isStemsNow;
 					else if (deckConfig.name === "Right") momentaryKeyShift.deck2Stems = isStemsNow;
-				}
-				onIsCueNowChanged: {
-					if (!isCueNow) beatJumpPadsActive = false;
 				}
 				Component.onCompleted: {
 					if (deckConfig.name === "Left") momentaryKeyShift.deck1Stems = isStemsNow;
 					else if (deckConfig.name === "Right") momentaryKeyShift.deck2Stems = isStemsNow;
 				}
 				ValueNoteAssignment {
-					channel: deckConfig.midiChannel; note: 11; enabled: deckConfig.inDJMode && !globalConfig.shift
+					channel: deckConfig.midiChannel; note: 11; enabled: deckConfig.inDJMode
 					output: QtObject {
 						function setValue(c, p, e) {
-							if (e && p) customPadBankTracker.beatJumpPadsActive = false;
+							if (!e || !p) return;
+							if (globalConfig.shift) {
+								if (customPadBankTracker.stemsArmed) {
+									customPadBankTracker.beatJumpPadsActive = true;
+									customPadBankTracker.stemsArmed = false;
+								} else {
+									customPadBankTracker.beatJumpPadsActive = false;
+									customPadBankTracker.stemsArmed = true;
+								}
+							} else {
+								customPadBankTracker.beatJumpPadsActive = false;
+								customPadBankTracker.stemsArmed = false;
+							}
+						}
+					}
+				}
+				Repeater {
+					model: [12, 13, 14]
+					ValueNoteAssignment {
+						channel: deckConfig.midiChannel; note: modelData; enabled: deckConfig.inDJMode
+						output: QtObject {
+							function setValue(c, p, e) {
+								if (e && p) {
+									customPadBankTracker.beatJumpPadsActive = false;
+									customPadBankTracker.stemsArmed = false;
+								}
+							}
 						}
 					}
 				}
