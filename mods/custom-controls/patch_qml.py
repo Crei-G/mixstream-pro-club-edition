@@ -149,6 +149,15 @@ assert n5 >= 1
 new_action_pads = '''			Item {
 				id: customPadBankTracker
 				property bool beatJumpPadsActive: false
+				readonly property bool isStemsActive: deckConfig.inDJMode && deckConfig.padsModeIsStems && !beatJumpPadsActive
+				onIsStemsActiveChanged: {
+					if (deckConfig.name === "Left") momentaryKeyShift.deck1Stems = isStemsActive;
+					else if (deckConfig.name === "Right") momentaryKeyShift.deck2Stems = isStemsActive;
+				}
+				Component.onCompleted: {
+					if (deckConfig.name === "Left") momentaryKeyShift.deck1Stems = isStemsActive;
+					else if (deckConfig.name === "Right") momentaryKeyShift.deck2Stems = isStemsActive;
+				}
 				ValueNoteAssignment {
 					channel: deckConfig.midiChannel; note: 11; enabled: deckConfig.inDJMode
 					output: QtObject {
