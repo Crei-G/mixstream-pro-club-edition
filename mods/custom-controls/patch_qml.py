@@ -146,60 +146,111 @@ new_sweep = '''\t\t\tSweepFxKnob { cc: 11 }
 txt, n5 = re.subn(r'^[ \t]*SweepFxKnob\s*\{[^}]*\}', new_sweep, txt, count=0, flags=re.M)
 assert n5 >= 1
 
-new_action_pads = '''\t\t\tItem {
-\t\t\t\treadonly property string dPath: String(deckConfig.activeDeckPath)
-\t\t\t\treadonly property bool isStems: deckConfig.inDJMode && deckConfig.padsModeIsStems
-\t\t\t\tfunction syncStemsFlag() {
-\t\t\t\t\tif (dPath.indexOf("Deck1") !== -1) momentaryKeyShift.deck1Stems = isStems;
-\t\t\t\t\telse if (dPath.indexOf("Deck2") !== -1) momentaryKeyShift.deck2Stems = isStems;
-\t\t\t\t}
-\t\t\t\tonIsStemsChanged: syncStemsFlag()
-\t\t\t\tonDPathChanged: syncStemsFlag()
-\t\t\t\tComponent.onCompleted: syncStemsFlag()
-\t\t\t}
-\t\t\tActionPads {
-\t\t\t\tfirstPadNote: 15
-\t\t\t\tledType: LedType.Simple
-\t\t\t}
-\t\t\tRepeater {
-\t\t\t\tmodel: [
-\t\t\t\t\t{ note: 15, shiftNote: 23, part: "Vocal", cueNum: 1 },
-\t\t\t\t\t{ note: 16, shiftNote: 24, part: "Melody", cueNum: 2 },
-\t\t\t\t\t{ note: 17, shiftNote: 25, part: "Bass", cueNum: 3 },
-\t\t\t\t\t{ note: 18, shiftNote: 26, part: "Drums", cueNum: 4 }
-\t\t\t\t]
-\t\t\t\tItem {
-\t\t\t\t\treadonly property var pStem: Planck.getProperty(deckConfig.activeDeckPath + "Stems/" + modelData.part)
-\t\t\t\t\treadonly property var pCue: Planck.getProperty(deckConfig.activeDeckTrackPath + "QuickCue" + modelData.cueNum)
-\t\t\t\t\treadonly property bool autoLoopShiftGate: globalConfig.shift && deckConfig.inDJMode && deckConfig.padsModeIsAutoLoop
-\t\t\t\t\treadonly property bool stemsShiftGate: globalConfig.shift && deckConfig.inDJMode && deckConfig.padsModeIsStems
-\t\t\t\t\tfunction fireStem() {
-\t\t\t\t\t\tif (pStem && pStem.translator) {
-\t\t\t\t\t\t\tpStem.translator.state = false;
-\t\t\t\t\t\t\tpStem.translator.state = true;
-\t\t\t\t\t\t}
-\t\t\t\t\t}
-\t\t\t\t\tfunction handlePad(pressed) {
-\t\t\t\t\t\tif (autoLoopShiftGate) {
-\t\t\t\t\t\t\tif (pressed) fireStem();
-\t\t\t\t\t\t} else if (stemsShiftGate) {
-\t\t\t\t\t\t\tif (pCue && pCue.translator) pCue.translator.state = !!pressed;
-\t\t\t\t\t\t}
-\t\t\t\t\t}
-\t\t\t\t\tValueNoteAssignment {
-\t\t\t\t\t\tchannel: deckConfig.midiChannel
-\t\t\t\t\t\tnote: modelData.note
-\t\t\t\t\t\tenabled: autoLoopShiftGate || stemsShiftGate
-\t\t\t\t\t\toutput: QtObject { function setValue(c, p, e) { if (e) handlePad(p); } }
-\t\t\t\t\t}
-\t\t\t\t\tValueNoteAssignment {
-\t\t\t\t\t\tchannel: deckConfig.midiChannel
-\t\t\t\t\t\tnote: modelData.shiftNote
-\t\t\t\t\t\tenabled: autoLoopShiftGate || stemsShiftGate
-\t\t\t\t\t\toutput: QtObject { function setValue(c, p, e) { if (e) handlePad(p); } }
-\t\t\t\t\t}
-\t\t\t\t}
-\t\t\t}'''
+new_action_pads = '''			Item {
+				id: customPadBankTracker
+				property bool beatJumpPadsActive: false
+				ValueNoteAssignment {
+					channel: deckConfig.midiChannel; note: 11; enabled: deckConfig.inDJMode
+					output: QtObject {
+						function setValue(c, p, e) {
+							if (!e || !p) return;
+							if (globalConfig.shift && deckConfig.padsModeIsStems) {
+								customPadBankTracker.beatJumpPadsActive = true;
+							} else {
+								customPadBankTracker.beatJumpPadsActive = false;
+							}
+						}
+					}
+				}
+				Repeater {
+					model: [12, 13, 14]
+					ValueNoteAssignment {
+						channel: deckConfig.midiChannel; note: modelData; enabled: deckConfig.inDJMode
+						output: QtObject {
+							function setValue(c, p, e) {
+								if (e && p) customPadBankTracker.beatJumpPadsActive = false;
+							}
+						}
+					}
+				}
+			}
+			ActionPads {
+				firstPadNote: 15
+				ledType: LedType.Simple
+				enabled: !customPadBankTracker.beatJumpPadsActive
+			}
+			Repeater {
+				model: [
+					{ note: 15, shiftNote: 23, part: "Vocal", cueNum: 1, jumpTarget: "BeatJump/JumpBack" },
+					{ note: 16, shiftNote: 24, part: "Melody", cueNum: 2, jumpTarget: "BeatJump/JumpForward" },
+					{ note: 17, shiftNote: 25, part: "Bass", cueNum: 3, jumpTarget: "BeatJump/DecreaseBeatJumpSize" },
+					{ note: 18, shiftNote: 26, part: "Drums", cueNum: 4, jumpTarget: "BeatJump/IncreaseBeatJumpSize" }
+				]
+				Item {
+					readonly property var pStem: Planck.getProperty(deckConfig.activeDeckPath + "Stems/" + modelData.part)
+					readonly property var pCue: Planck.getProperty(deckConfig.activeDeckTrackPath + "QuickCue" + modelData.cueNum)
+					readonly property bool autoLoopShiftGate: globalConfig.shift && deckConfig.inDJMode && deckConfig.padsModeIsAutoLoop
+					readonly property bool stemsShiftGate: globalConfig.shift && deckConfig.inDJMode && deckConfig.padsModeIsStems
+					readonly property bool beatJumpPadGate: !globalConfig.shift && deckConfig.inDJMode && customPadBankTracker.beatJumpPadsActive
+					function fireStem() {
+						if (pStem && pStem.translator) {
+							pStem.translator.state = false;
+							pStem.translator.state = true;
+						}
+					}
+					function handlePad(pressed) {
+						if (autoLoopShiftGate) {
+							if (pressed) fireStem();
+						} else if (stemsShiftGate) {
+							if (pCue && pCue.translator) pCue.translator.state = !!pressed;
+						}
+					}
+					ValueNoteAssignment {
+						channel: deckConfig.midiChannel
+						note: modelData.note
+						enabled: autoLoopShiftGate || stemsShiftGate
+						output: QtObject { function setValue(c, p, e) { if (e) handlePad(p); } }
+					}
+					ValueNoteAssignment {
+						channel: deckConfig.midiChannel
+						note: modelData.shiftNote
+						enabled: autoLoopShiftGate || stemsShiftGate
+						output: QtObject { function setValue(c, p, e) { if (e) handlePad(p); } }
+					}
+					ValueNoteAssignment {
+						channel: deckConfig.midiChannel
+						note: modelData.note
+						enabled: beatJumpPadGate && (modelData.note === 15 || modelData.note === 16)
+						output: ActionOutput {
+							target: PropertyTarget { path: deckConfig.activeDeckTrackPath + modelData.jumpTarget }
+						}
+					}
+					ValueNoteAssignment {
+						channel: deckConfig.midiChannel
+						note: modelData.note
+						enabled: beatJumpPadGate && (modelData.note === 17 || modelData.note === 18)
+						output: IncDecValueOutput {
+							target: PropertyTarget { path: deckConfig.activeDeckTrackPath + "BeatJump/BeatJumpIndex" }
+							increaseValue: modelData.note === 18
+							changeAmount: 1
+							roundRobin: false
+						}
+					}
+					OutputAssignment {
+						properties: { "ledValue": "" }
+						readonly property bool active: customPadBankTracker.beatJumpPadsActive && deckConfig.inDJMode
+						readonly property bool isJumpPad: modelData.note === 15 || modelData.note === 16
+						readonly property int ledValue: active ? (isJumpPad ? 127 : (globalConfig.flashStateSlow ? 127 : 1)) : 0
+						function send() {
+							if (active) device.sendSimpleColor(deckConfig.midiChannel, modelData.note, ledValue);
+						}
+						onLedValueChanged: send()
+						onActiveChanged: { if (active) ledRefreshTimer.restart(); }
+						Timer { id: ledRefreshTimer; interval: 60; repeat: false; onTriggered: parent.send() }
+						Component.onCompleted: send()
+					}
+				}
+			}'''
 txt, n6 = re.subn(r'ActionPads\s*\{[\s\S]*?\}', new_action_pads, txt, count=0)
 assert n6 >= 1, f"Expected ActionPads replacement, got {n6}"
 
