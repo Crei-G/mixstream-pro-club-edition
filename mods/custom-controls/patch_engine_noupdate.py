@@ -27,5 +27,26 @@ new_latest = b'text: "Club Edition by Crei-G & thykka  "'
 assert len(old_latest) == len(new_latest) and data.count(old_latest) == 1
 data = data.replace(old_latest, new_latest, 1)
 
+
+old_btn = b'buttonText: model.buttonLabel'
+assert data.count(old_btn) == 1
+new_btn = b'buttonText: "DEMO"'.ljust(len(old_btn), b' ')
+assert len(new_btn) == len(old_btn)
+data = data.replace(old_btn, new_btn, 1)
+
+
+old_legal = b'url: "qrc:/LegalNotice.txt"'
+assert data.count(old_legal) == 1
+new_legal = b'url: "file:///usr/Engine/a"'
+assert len(new_legal) == len(old_legal)
+data = data.replace(old_legal, new_legal, 1)
+
+
+old_btn_legal = b'buttonText: "Legal"'
+assert data.count(old_btn_legal) == 1
+new_btn_legal = b'buttonText: "Guide"'
+assert len(new_btn_legal) == len(old_btn_legal)
+data = data.replace(old_btn_legal, new_btn_legal, 1)
+
 pathlib.Path(sys.argv[2]).write_bytes(data)
 print("VERIFIED: All 3 About/Update Easter Eggs ('Club Edition by Crei-G & thykka', 'Downgrade', 'Send your life story to inMusic') + disabled update popup written!")
