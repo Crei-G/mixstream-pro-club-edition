@@ -1,6 +1,6 @@
 > **Library Safety Tip:** If upgrading from an older Engine OS (2.x/3.x), copy your `Engine Library` folder from your USB/SD drive to your computer first so you can restore your database anytime if you ever downgrade.
 
-# Mixstream Pro – Club Edition Mod v1.3.0 Gold (Engine OS 5.0.4)
+# Mixstream Pro – Club Edition Mod v1.2.0 Gold (Engine OS 5.0.4)
 
 An advanced `custom-controls` extension created by **Crei-G**, built on top of [thykka/fixstream](https://github.com) for the **Numark Mixstream Pro (NH08)**.
 
