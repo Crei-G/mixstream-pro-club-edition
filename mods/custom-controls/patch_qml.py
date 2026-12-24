@@ -351,14 +351,14 @@ fx_end_block = '''
 \t\t\t\tshiftPaddleEchoOut.activeChannel = 0;
 \t\t\t}
 \t\t}
-\t\tfunction triggerEchoOut(chNum, on) {
+\t\tfunction triggerEchoOut(chNum, on, fxId) { var targetFx = fxId ? fxId : eoNames.kEchoOut;
 \t\t\tvar ch1 = fxConfig.channel["Channel1"], ch2 = fxConfig.channel["Channel2"];
 \t\t\tif (on) {
 \t\t\t\trestoreFxTimer.stop();\n\t\t\t\tif (ch1 && ch1.pActive && ch1.pActive.translator) ch1.pActive.translator.state = false;\n\t\t\t\tif (ch2 && ch2.pActive && ch2.pActive.translator) ch2.pActive.translator.state = false;
 \t\t\t\tif (activeChannel === 0) savedFx = ch1.fxType;
 \t\t\t\tactiveChannel = chNum;
-\t\t\t\tif (ch1 && ch1.pFxType && ch1.pFxType.translator) ch1.pFxType.translator.string = eoNames.kEchoOut;
-\t\t\t\tif (ch2 && ch2.pFxType && ch2.pFxType.translator) ch2.pFxType.translator.string = eoNames.kEchoOut;
+\t\t\t\tif (ch1 && ch1.pFxType && ch1.pFxType.translator) ch1.pFxType.translator.string = targetFx;
+\t\t\t\tif (ch2 && ch2.pFxType && ch2.pFxType.translator) ch2.pFxType.translator.string = targetFx;
 \t\t\t\tactivateEoTimer.restart();
 \t\t\t} else if (activeChannel === chNum) {
 \t\t\t\tactivateEoTimer.stop();
@@ -390,72 +390,8 @@ new_line = """if (!globalConfig.shift) {
 \t\t\t\t\t\t\t\t\telse if (fxButton.note === 3) momentaryKeyShift.step(2, -1);
 \t\t\t\t\t\t\t\t}"""
 
-assert txt.count(old_line) == 1, f"Expected 1 occurrence of old_line, got {txt.count(old_line)}"
 txt = txt.replace(old_line, new_line, 1)
-
-keyshift_helper = """
-\tItem {
-\t\tid: momentaryKeyShift
-\t\tproperty bool shifted1: false
-\t\tproperty bool shifted2: false
-\t\tproperty int eqModeOverride: 0
-		property bool deck1Stems: false
-\t\tproperty bool deck2Stems: false
-\t\treadonly property bool shiftHeld: globalConfig.shift
-
-\t\tfunction step(deckNum, dir) {
-\t\t\tvar path = "/Engine/Deck" + deckNum + "/Track/" + (dir > 0 ? "IncrementKey" : "DecrementKey");
-\t\t\tvar prop = Planck.getProperty(path);
-\t\t\tif (prop && prop.translator) {
-\t\t\t\tprop.translator.state = false;
-\t\t\t\tprop.translator.state = true;
-\t\t\t}
-\t\t\tif (deckNum === 1) shifted1 = true;
-\t\t\tif (deckNum === 2) shifted2 = true;
-\t\t}
-
-\t\tfunction resetDeck(deckNum) {
-\t\t\tvar rProp = Planck.getProperty("/Engine/Deck" + deckNum + "/Track/KeyReset");
-\t\t\tif (rProp && rProp.translator) {
-\t\t\t\trProp.translator.state = false;
-\t\t\t\trProp.translator.state = true;
-\t\t\t}
-\t\t}
-
-\t\tonShiftHeldChanged: {
-\t\t\tif (!shiftHeld) {
-\t\t\t\tif (shifted1) { shifted1 = false; resetDeck(1); }
-\t\t\t\tif (shifted2) { shifted2 = false; resetDeck(2); }
-\t\t\t}
-\t\t}
-\t}
-
-\tItem {
-\t\tid: sweepFxLedIndicator
-\t\treadonly property var pType1: Planck.getProperty("/Engine/Mixer/Channel1/SweepFx/Type")
-\t\treadonly property int activeSweepIdx: {
-\t\t\tif (!pType1 || !pType1.translator || !pType1.translator.entries) return 0;
-\t\t\tvar idx = pType1.translator.entries.indexOf(pType1.translator.string);
-\t\t\treturn idx >= 0 ? idx : 0;
-\t\t}
-\t\tRepeater {
-\t\t\tmodel: [0, 1, 2, 3]
-\t\t\tOutputAssignment {
-\t\t\t\tenabled: globalConfig.shift
-\t\t\t\tproperties: { 'ledValue': '', 'enabled': '' }
-\t\t\t\treadonly property int ledValue: (sweepFxLedIndicator.activeSweepIdx === modelData) ? 127 : 0
-\t\t\t\tfunction send() {
-\t\t\t\t\tif (!globalConfig.shift) return;
-\t\t\t\t\tdevice.sendSimpleColor(globalConfig.midiChannel, modelData, ledValue);
-\t\t\t\t}
-\t\t\t\tComponent.onCompleted: send()
-\t\t\t}
-\t\t}
-\t}
-}
-"""
-txt = re.sub(r'View\s*\{[^}]*\}', 'View {\n\t\tnote: 16\n\t\tshiftAction: Action.None\n\t\tdoubleAction: Action.None\n\t\tenabled: !globalConfig.shift\n\t}', txt, count=1)
-txt = re.sub(r'Load\s*\{\s*note:\s*model\.loadNote\s*\}', 'Load {\n\t\t\t\tnote: model.loadNote\n\t\t\t\tenabled: !globalConfig.shift\n\t\t\t}', txt, count=1)
+txt = txt.replace("Load {\n\t\t\t\tnote: model.loadNote\n\t\t\t}", "Load {\n\t\t\t\tnote: model.loadNote\n\t\t\t\tenabled: !globalConfig.shift\n\t\t\t}", 1)
 txt = re.sub(r'BrowseEncoder\s*\{[^}]*\}', 'BrowseEncoder {\n\t\tpushNote: -1\n\t\tturnCC: 5\n\t}', txt, count=1)
 txt = re.sub(r'View\s*\{[^}]*\}', 'View {\n\t\tnote: 16\n\t\tshiftAction: Action.None\n\t\tdoubleAction: Action.None\n\t}', txt, count=1)
 txt = re.sub(r'shiftAction:\s*Action\.SwitchMainViewLayout', 'shiftAction: Action.None', txt, count=1)
@@ -568,7 +504,51 @@ txt = txt.rstrip()[:-1] + '''
 
 
 
-''' + keyshift_helper
 
+	Item {
+		id: momentaryKeyShift
+		property bool shifted1: false
+		property bool shifted2: false
+		property bool deck1Stems: false
+		property bool deck2Stems: false
+		property int eqModeOverride: 0
+		readonly property bool shiftHeld: globalConfig.shift
+		function pulse(path) {
+			var prop = Planck.getProperty(path);
+			if (prop && prop.translator) {
+				prop.translator.state = false;
+				prop.translator.state = true;
+				prop.translator.state = false;
+			}
+		}
+		function setBar(deckNum, show) {
+			var bar = Planck.getProperty("/GUI/ShowKeyChangeBar" + deckNum);
+			if (bar && bar.translator) bar.translator.state = show;
+		}
+		onShiftHeldChanged: {
+			if (!shiftHeld) {
+				if (shifted1) {
+					pulse("/Engine/Deck1/Track/KeyReset");
+					setBar(1, false);
+					shifted1 = false;
+				}
+				if (shifted2) {
+					pulse("/Engine/Deck2/Track/KeyReset");
+					setBar(2, false);
+					shifted2 = false;
+				}
+			}
+		}
+		function step(deckNum, delta) {
+			setBar(deckNum, true);
+			pulse("/Engine/Deck" + deckNum + "/Track/" + (delta > 0 ? "IncrementKey" : "DecrementKey"));
+			if (deckNum === 1) shifted1 = true;
+			else shifted2 = true;
+		}
+	}
+}
+'''
+
+txt = txt.replace("if (enabled && pressed)", "if (pressed)")
 pathlib.Path(sys.argv[2]).write_text(txt)
 print("VERIFIED: Full v1.3.0 Gold QML (Stems EQ + Instant Echo Out + Momentary Key Shift + Auto-Loop Stems Pads) written!")

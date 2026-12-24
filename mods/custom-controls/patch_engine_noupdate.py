@@ -48,5 +48,10 @@ new_btn_legal = b'buttonText: "Guide"'
 assert len(new_btn_legal) == len(old_btn_legal)
 data = data.replace(old_btn_legal, new_btn_legal, 1)
 
+old_fw_mode = b'text: "Firmware Update Mode"'
+new_fw_mode = b'text: "Useless Update Mode "'
+assert len(old_fw_mode) == len(new_fw_mode) and data.count(old_fw_mode) == 1
+data = data.replace(old_fw_mode, new_fw_mode, 1)
+
 pathlib.Path(sys.argv[2]).write_bytes(data)
-print("VERIFIED: All 3 About/Update Easter Eggs ('Club Edition by Crei-G & thykka', 'Downgrade', 'Send your life story to inMusic') + disabled update popup written!")
+print("VERIFIED: All 3 About/Update Easter Eggs ('Club Edition by Crei-G & thykka', 'Useless Update Mode', 'Send your life story to inMusic') + disabled update popup written!")
