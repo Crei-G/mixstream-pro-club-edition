@@ -143,7 +143,7 @@ new_sweep = '''\t\t\tSweepFxKnob { cc: 11 }
 \t\t\t\treadonly property bool shiftHeld: globalConfig.shift
 \t\t\t\treadonly property bool isCh1: stripPath.indexOf("Channel1") !== -1
 \t\t\t\treadonly property bool isCh2: stripPath.indexOf("Channel2") !== -1
-\t\t\t\treadonly property bool stemsModeOn: momentaryKeyShift.eqModeOverride === 1 ? false : (momentaryKeyShift.eqModeOverride === 2 ? true : (isCh1 ? momentaryKeyShift.deck1Stems : (isCh2 ? momentaryKeyShift.deck2Stems : false)))
+\t\t\t\treadonly property bool stemsModeOn: isCh1 ? (momentaryKeyShift.eqModeOverride1 === 1 ? false : (momentaryKeyShift.eqModeOverride1 === 2 ? true : momentaryKeyShift.deck1Stems)) : (isCh2 ? (momentaryKeyShift.eqModeOverride2 === 1 ? false : (momentaryKeyShift.eqModeOverride2 === 2 ? true : momentaryKeyShift.deck2Stems)) : false)
 \t\t\t\treadonly property bool targetStemStrip: stemsModeOn ? !shiftHeld : shiftHeld
 \t\t\t\tonTargetStemStripChanged: {
 \t\t\t\t\tif (!pMode || !pMode.translator) return;
@@ -185,12 +185,12 @@ new_action_pads = '''			Item {
 				}
 				readonly property bool isStemsNow: deckConfig.inDJMode && deckConfig.padsModeIsStems
 				onIsStemsNowChanged: {
-					if (deckConfig.name === "Left") { momentaryKeyShift.deck1Stems = isStemsNow; momentaryKeyShift.eqModeOverride = 0; }
-					else if (deckConfig.name === "Right") { momentaryKeyShift.deck2Stems = isStemsNow; momentaryKeyShift.eqModeOverride = 0; }
+					if (deckConfig.name === "Left") { momentaryKeyShift.deck1Stems = isStemsNow; momentaryKeyShift.eqModeOverride1 = 0; }
+					else if (deckConfig.name === "Right") { momentaryKeyShift.deck2Stems = isStemsNow; momentaryKeyShift.eqModeOverride2 = 0; }
 				}
 				Component.onCompleted: {
-					if (deckConfig.name === "Left") { momentaryKeyShift.deck1Stems = isStemsNow; momentaryKeyShift.eqModeOverride = 0; }
-					else if (deckConfig.name === "Right") { momentaryKeyShift.deck2Stems = isStemsNow; momentaryKeyShift.eqModeOverride = 0; }
+					if (deckConfig.name === "Left") { momentaryKeyShift.deck1Stems = isStemsNow; momentaryKeyShift.eqModeOverride1 = 0; }
+					else if (deckConfig.name === "Right") { momentaryKeyShift.deck2Stems = isStemsNow; momentaryKeyShift.eqModeOverride2 = 0; }
 				}
 			}
 			ActionPads {
@@ -474,45 +474,95 @@ txt = txt.rstrip()[:-1] + '''
 		}
 	}
 
-	ValueNoteAssignment {
-		channel: globalConfig.midiChannel
-		note: 1
-		enabled: globalConfig.shift
-		output: QtObject {
-			function setValue(c, p, e) {
-				if (e && p) {
-					if (prepareAreaGuard.pAddPrep && prepareAreaGuard.pAddPrep.translator) prepareAreaGuard.pAddPrep.translator.state = false;
-					momentaryKeyShift.eqModeOverride = 1;
-				}
-			}
-		}
-	}
+        property int load1TapCount: 0
+        property int load2TapCount: 0
 
-	ValueNoteAssignment {
-		channel: globalConfig.midiChannel
-		note: 2
-		enabled: globalConfig.shift
-		output: QtObject {
-			function setValue(c, p, e) {
-				if (e && p) {
-					if (prepareAreaGuard.pAddPrep && prepareAreaGuard.pAddPrep.translator) prepareAreaGuard.pAddPrep.translator.state = false;
-					momentaryKeyShift.eqModeOverride = 2;
-				}
-			}
-		}
-	}
+        Timer {
+                id: load1TapTimer
+                interval: 260
+                repeat: false
+                onTriggered: {
+                        if (load1TapCount === 1 && globalConfig.shift) {
+                                momentaryKeyShift.eqModeOverride1 = 1;
+                                momentaryKeyShift.eqModeOverride2 = 1;
+                        }
+                        load1TapCount = 0;
+                }
+        }
 
+        Timer {
+                id: load2TapTimer
+                interval: 260
+                repeat: false
+                onTriggered: {
+                        if (load2TapCount === 1 && globalConfig.shift) {
+                                momentaryKeyShift.eqModeOverride1 = 2;
+                                momentaryKeyShift.eqModeOverride2 = 2;
+                        }
+                        load2TapCount = 0;
+                }
+        }
 
+        ValueNoteAssignment {
+                channel: globalConfig.midiChannel
+                note: 1
+                enabled: globalConfig.shift
+                output: QtObject {
+                        function setValue(c, p, e) {
+                                if (prepareAreaGuard.pAddPrep && prepareAreaGuard.pAddPrep.translator) prepareAreaGuard.pAddPrep.translator.state = false;
+                                if (e && p) {
+                                        load1TapCount += 1;
+                                        if (load1TapCount >= 2) {
+                                                load1TapTimer.stop();
+                                                load1TapCount = 0;
+                                                momentaryKeyShift.toggleDeckEq(1);
+                                        } else {
+                                                load1TapTimer.restart();
+                                        }
+                                }
+                        }
+                }
+        }
 
+        ValueNoteAssignment {
+                channel: globalConfig.midiChannel
+                note: 2
+                enabled: globalConfig.shift
+                output: QtObject {
+                        function setValue(c, p, e) {
+                                if (prepareAreaGuard.pAddPrep && prepareAreaGuard.pAddPrep.translator) prepareAreaGuard.pAddPrep.translator.state = false;
+                                if (e && p) {
+                                        load2TapCount += 1;
+                                        if (load2TapCount >= 2) {
+                                                load2TapTimer.stop();
+                                                load2TapCount = 0;
+                                                momentaryKeyShift.toggleDeckEq(2);
+                                        } else {
+                                                load2TapTimer.restart();
+                                        }
+                                }
+                        }
+                }
+        }
 
-	Item {
-		id: momentaryKeyShift
-		property bool shifted1: false
-		property bool shifted2: false
-		property bool deck1Stems: false
-		property bool deck2Stems: false
-		property int eqModeOverride: 0
-		readonly property bool shiftHeld: globalConfig.shift
+        Item {
+                id: momentaryKeyShift
+                property bool shifted1: false
+                property bool shifted2: false
+                property bool deck1Stems: false
+                property bool deck2Stems: false
+                property int eqModeOverride1: 0
+                property int eqModeOverride2: 0
+                readonly property bool shiftHeld: globalConfig.shift
+                function toggleDeckEq(deckNum) {
+                        if (deckNum === 1) {
+                                var cur1 = (eqModeOverride1 === 1 ? false : (eqModeOverride1 === 2 ? true : deck1Stems));
+                                eqModeOverride1 = cur1 ? 1 : 2;
+                        } else {
+                                var cur2 = (eqModeOverride2 === 1 ? false : (eqModeOverride2 === 2 ? true : deck2Stems));
+                                eqModeOverride2 = cur2 ? 1 : 2;
+                        }
+                }
 		function pulse(path) {
 			var prop = Planck.getProperty(path);
 			if (prop && prop.translator) {
