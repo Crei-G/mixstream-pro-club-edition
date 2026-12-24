@@ -11,7 +11,7 @@ replace "$FWORK/Engine.out" "/usr/Engine/Engine"
 
 cat << 'CLUBEOF' > "$FWORK/club.txt"
 ====================================================
-  MIXSTREAM PRO - CLUB EDITION v1.2.0 GOLD
+  MIXSTREAM PRO - CLUB EDITION v1.3.0 GOLD
   by Crei-G & thykka
 ====================================================
 
