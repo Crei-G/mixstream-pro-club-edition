@@ -317,7 +317,7 @@ fx_end_block = '''
 \tRepeater {
 \t\tmodel: fxConfig.channelNames
 \t\tValueCCAssignment {
-\t\t\tchannel: globalConfig.midiChannel; cc: 5; enabled: globalConfig.shift
+\t\t\tchannel: globalConfig.midiChannel; cc: 5; enabled: globalConfig.shift || browseMenuGuard.beatFxLocked
 \t\t\toutput: EncoderToActionOutput {
 \t\t\t\ttargetLeft: PropertyTarget { path: fxConfig.channel[modelData].djfxPath + "DecrementBeats" }
 \t\t\t\ttargetRight: PropertyTarget { path: fxConfig.channel[modelData].djfxPath + "IncrementBeats" }
@@ -404,42 +404,55 @@ txt = txt.replace(
     'enabled: (pitchButtons.jumpMode && globalConfig.shift) || customPadBankTracker.cueBank2Active',
     1
 )
-txt = re.sub(r'turnCC:\s*5', 'turnCC: 5\n\t\tenabled: !globalConfig.shift', txt, count=1)
+txt = re.sub(r'turnCC:\s*5', 'turnCC: 5\n\t\tenabled: !globalConfig.shift && !browseMenuGuard.beatFxLocked', txt, count=1)
 txt = txt.rstrip()[:-1] + '''
 
-	Item {
-		id: browseMenuGuard
-		property bool allowLoadMenu: false
-		readonly property var pLoadMenu: Planck.getProperty("/GUI/ShowLoadToDeckMenu")
-		readonly property var pBrowseView: Planck.getProperty("/GUI/ShowBrowseView")
-		Connections {
-			target: browseMenuGuard.pLoadMenu ? browseMenuGuard.pLoadMenu.translator : null
-			onStateChanged: {
-				if (!browseMenuGuard.allowLoadMenu && browseMenuGuard.pLoadMenu.translator.state) {
-					browseMenuGuard.pLoadMenu.translator.state = false;
-				}
-			}
-		}
-		function handleNote6(p, e) {
-			if (!e) return;
-			var pTouchFx = Planck.getProperty("/GUI/TouchFxViewEnabled");
-			var pTouchLatch = Planck.getProperty("/GUI/TouchFxViewLatched");
-			var pBrowseView = Planck.getProperty("/GUI/ShowBrowseView");
-			var isOpen = (pTouchFx && pTouchFx.translator && pTouchFx.translator.state);
-			var inBrowser = (pBrowseView && pBrowseView.translator && pBrowseView.translator.state);
-			if (p) {
-				allowLoadMenu = false;
-				holdBrowse5sTimer.restart();
-				if (globalConfig.shift || isOpen || !inBrowser) {
-					var nextState = !isOpen;
-					if (pTouchFx && pTouchFx.translator) pTouchFx.translator.state = nextState;
-					if (pTouchLatch && pTouchLatch.translator) pTouchLatch.translator.state = false;
-				}
-			} else {
-				holdBrowse5sTimer.stop();
-			}
-		}
-	}
+    Item {
+            id: browseMenuGuard
+            property bool allowLoadMenu: false
+            property bool beatFxLocked: false
+            property double lastNote6PressMs: 0
+            readonly property var pLoadMenu: Planck.getProperty("/GUI/ShowLoadToDeckMenu")
+            readonly property var pBrowseView: Planck.getProperty("/GUI/ShowBrowseView")
+            Connections {
+                    target: browseMenuGuard.pLoadMenu ? browseMenuGuard.pLoadMenu.translator : null
+                    onStateChanged: {
+                            if (!browseMenuGuard.allowLoadMenu && browseMenuGuard.pLoadMenu.translator.state) {
+                                    browseMenuGuard.pLoadMenu.translator.state = false;
+                            }
+                    }
+            }
+            function handleNote6(p, e) {
+                    if (!e) return;
+                    var pTouchFx = Planck.getProperty("/GUI/TouchFxViewEnabled");
+                    var pTouchLatch = Planck.getProperty("/GUI/TouchFxViewLatched");
+                    var pBrowseView = Planck.getProperty("/GUI/ShowBrowseView");
+                    var isOpen = (pTouchFx && pTouchFx.translator && pTouchFx.translator.state);
+                    var inBrowser = (pBrowseView && pBrowseView.translator && pBrowseView.translator.state);
+                    if (p) {
+                            var now = Date.now();
+                            if (now - lastNote6PressMs < 35) return;
+                            lastNote6PressMs = now;
+                            allowLoadMenu = false;
+                            holdBrowse5sTimer.restart();
+                            if (globalConfig.shift) {
+                                    beatFxLocked = !beatFxLocked;
+                                    return;
+                            }
+                            if (beatFxLocked) {
+                                    beatFxLocked = false;
+                                    return;
+                            }
+                            if (isOpen || !inBrowser) {
+                                    var nextState = !isOpen;
+                                    if (pTouchFx && pTouchFx.translator) pTouchFx.translator.state = nextState;
+                                    if (pTouchLatch && pTouchLatch.translator) pTouchLatch.translator.state = false;
+                            }
+                    } else {
+                            holdBrowse5sTimer.stop();
+                    }
+            }
+    }
 
 	Timer {
 		id: holdBrowse5sTimer; interval: 5000; repeat: false
