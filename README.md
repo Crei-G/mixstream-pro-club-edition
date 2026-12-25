@@ -13,19 +13,18 @@ An advanced custom-controls extension created by **Crei-G**, built on top of [th
 * **Instant Echo Out (`SHIFT + FX Paddle`):** Pull either FX paddle while holding `SHIFT` (Left = Deck 1, Right = Deck 2) to immediately engage `Echo Out` with full DSP re-trigger, automatically restoring your previously selected FX upon release.
 * **All 10 Touch FX Unlocked (`hasLimitedTouchFx = 0` Binary Patch by Crei-G):** Unlocks the full 10-effect Denon-style Touch FX suite on the touchscreen (explicitly left locked in thykka's base `extra-fx` module).
 * **Stepless 4-Stem EQ Mixing (`Hold SHIFT + 3 EQ Knobs`):** Holding `SHIFT` when a prepared Stems track is loaded switches the 3 channel EQ knobs into `StemsLevelMode` (`HIGH` = Vocals, `MID` = Melody + Bass, `LOW` = Drums) with native C++ soft-takeover while keeping `FILTER` available as a standard filter. Releasing `SHIFT` (or loading a regular non-Stems track) returns the knobs back to standard 3-band EQ mode.
-* **Instant-Doubles Style 1× / 2× Tap Per-Deck EQ Mode Switcher (`Hold SHIFT + LOAD 1 / 2`):**
-  - **1× Tap (`SHIFT + 1× LOAD 1`):** Switches **both decks** simultaneously to **Classic 3-Band EQ** mode.
-  - **1× Tap (`SHIFT + 1× LOAD 2`):** Switches **both decks** simultaneously to **4-Stem EQ** mode.
-  - **2× Fast Double-Tap (`SHIFT + 2× LOAD 1` or `LOAD 2` within 260 ms):** Independently toggles **only Deck 1** or **only Deck 2** between Classic EQ and 4-Stem EQ (just like Denon Instant Doubles) without loading a track.
+* **Instant-Doubles 1× / 2× Tap Per-Deck EQ Switcher (`Hold SHIFT + LOAD 1 / 2`):**
+  * `SHIFT + 1× LOAD 1` = Both decks Classic 3-Band EQ | `SHIFT + 1× LOAD 2` = Both decks 4-Stem EQ
+  * `SHIFT + 2× LOAD 1` or `LOAD 2` (< 260 ms) = Independently toggle Deck 1 or Deck 2 EQ mode
+
 * **Instant 4-Stem Pad Mutes in Auto-Loop Mode (`Hold SHIFT + Pads 1–4`):** While in `Auto Loop` pad mode, hold `SHIFT` and press Pads 1–4 to instantly mute/unmute individual stems (`Pad 1` = Vocals, `Pad 2` = Melody, `Pad 3` = Bass, `Pad 4` = Drums) without ever leaving Auto-Loop/Beat-Jump mode (leaving `SHIFT + Pads` in `Cue` mode completely untouched for deleting Hot Cues).
 * **Direct Hot Cues in Stems Mode (`Hold SHIFT + Pads 1–4`):** While in `Stems` pad mode (`SHIFT + Cue`), hold `SHIFT` and press Pads 1–4 to immediately trigger or set Hot Cues 1–4 without leaving Stems mode.
-* **FX Beat Division (`SHIFT + Browse Encoder`):** Adjust effect beat divisions (`1/32` to `4`) directly via the browse knob.
-- **Slip Mode & 4-Way Custom Reverse-Slip (`SCRATCH`, `Lighting`, `Gear / Settings`):**
-  - **`SCRATCH` button:** Native Slip Mode (Jogwheel Scratch)
-  - **`Lighting` button:** Deck 1 Reverse (**`SHIFT + Lighting`** or **`SCRATCH + Lighting`** = Deck 1 Reverse-Slip)
-  - **`Gear / Settings` button:** Deck 2 Reverse (**`SHIFT + Gear`** or **`SCRATCH + Gear`** = Deck 2 Reverse-Slip)
-  - *(Note: SoundSwitch view and Control Center hardware shortcuts were intentionally removed from these two buttons to make room for the 4-way Reverse / Reverse-Slip matrix — both remain directly accessible via the touchscreen top bar.)*
-
+* **FX Beat Division & One-Handed Beat-FX Browse Lock (`SHIFT + Browse` / `1× Browse`):**
+  * **Momentary (`SHIFT + Browse Turn`):** Adjust effect beat divisions (`1/32` to `4`) while holding `SHIFT`.
+  * **Instant Beat-FX Lock (`Hold SHIFT + 1× Browse Press`):** Immediately (`0 ms`) locks the Browse encoder into Beat-FX Division mode so you can jump rapidly across beat values single-handedly without scrolling the track list — even while **Touch FX** (`1× Browse Press`) is open on screen for simultaneous dual-FX control. Press `Browse` once (`1×`) at any time to unlock cleanly without opening Touch FX.
+* **Slip Mode & 4-Way Custom Reverse-Slip (`SCRATCH`, `Lighting`, `Gear`):**
+  * `SCRATCH` = Slip Mode | `Lighting` = Deck 1 Reverse (`SHIFT` or `SCRATCH + Lighting` = Reverse-Slip)
+  * `Gear` = Deck 2 Reverse (`SHIFT` or `SCRATCH + Gear` = Reverse-Slip; SoundSwitch & Control Center stay in top bar)
 * **No Update Pop-up:** Permanently suppresses the `FirmwareUpdateAvailable` prompt when connected to Wi-Fi.
 * **Custom Hardware-Callout Cheat-Sheet Boot Splash:** Combines thykka's original boot artwork with a semi-transparent Club Edition shortcut overlay (`1280×800`) featuring hardware icons and directional arrows pointing directly to the physical controls.
 
