@@ -301,11 +301,11 @@ new_action_pads = '''			Item {
 						else if (stemsShiftGate) { if (pCue && pCue.translator) pCue.translator.state = !!pressed; }
 					}
 					ValueNoteAssignment {
-						channel: deckConfig.midiChannel; note: modelData.note; enabled: autoLoopShiftGate || stemsShiftGate
+						channel: deckConfig.midiChannel; note: modelData.note; enabled: (autoLoopShiftGate || stemsShiftGate) && !(deckConfig.name === "Left" ? momentaryKeyShift.eightCue1 : momentaryKeyShift.eightCue2)
 						output: QtObject { function setValue(c, p, e) { if (e) handlePad(p); } }
 					}
 					ValueNoteAssignment {
-						channel: deckConfig.midiChannel; note: modelData.shiftNote; enabled: autoLoopShiftGate || stemsShiftGate
+						channel: deckConfig.midiChannel; note: modelData.shiftNote; enabled: (autoLoopShiftGate || stemsShiftGate) && !(deckConfig.name === "Left" ? momentaryKeyShift.eightCue1 : momentaryKeyShift.eightCue2)
 						output: QtObject { function setValue(c, p, e) { if (e) handlePad(p); } }
 					}
                             }
@@ -330,6 +330,10 @@ new_action_pads = '''			Item {
                                     }
                             }
                             onActive8CueChanged: {
+                                    if (active8Cue) {
+                                            var pPadMode = Planck.getProperty(deckConfig.activeDeckPath + "PadMode");
+                                            if (pPadMode && pPadMode.translator) pPadMode.translator.value = 0;
+                                    }
                                     eightCueLedTimer.restart();
                             }
                             Repeater {
@@ -346,17 +350,40 @@ new_action_pads = '''			Item {
                                     ValueNoteAssignment {
                                             channel: deckConfig.midiChannel
                                             note: modelData.note
-                                            enabled: eightCueDeckController.active8Cue
+                                            enabled: eightCueDeckController.active8Cue && !globalConfig.shift
                                             output: QtObject {
                                                     function setValue(c, p, e) {
                                                             if (!e) return;
-                                                            if (globalConfig.shift) {
-                                                                    var pDel = Planck.getProperty(deckConfig.activeDeckTrackPath + "ClearQuickCue" + modelData.cueNum);
-                                                                    if (pDel && pDel.translator) pDel.translator.state = !!p;
-                                                            } else {
-                                                                    var pCue = Planck.getProperty(deckConfig.activeDeckTrackPath + "QuickCue" + modelData.cueNum);
-                                                                    if (pCue && pCue.translator) pCue.translator.state = !!p;
-                                                            }
+                                                            var pCue = Planck.getProperty(deckConfig.activeDeckTrackPath + "QuickCue" + modelData.cueNum);
+                                                            if (pCue && pCue.translator) pCue.translator.state = !!p;
+                                                    }
+                                            }
+                                    }
+                            }
+                            Repeater {
+                                    model: [
+                                            { note: 11, cueNum: 1 },
+                                            { note: 12, cueNum: 2 },
+                                            { note: 14, cueNum: 3 },
+                                            { note: 13, cueNum: 4 },
+                                            { note: 23, cueNum: 5 },
+                                            { note: 24, cueNum: 6 },
+                                            { note: 25, cueNum: 7 },
+                                            { note: 26, cueNum: 8 },
+                                            { note: 15, cueNum: 5 },
+                                            { note: 16, cueNum: 6 },
+                                            { note: 17, cueNum: 7 },
+                                            { note: 18, cueNum: 8 }
+                                    ]
+                                    ValueNoteAssignment {
+                                            channel: deckConfig.midiChannel
+                                            note: modelData.note
+                                            enabled: eightCueDeckController.active8Cue && globalConfig.shift
+                                            output: QtObject {
+                                                    function setValue(c, p, e) {
+                                                            if (!e) return;
+                                                            var pDel = Planck.getProperty(deckConfig.activeDeckPath + "Pads/Pad" + modelData.cueNum + "/ShiftAction");
+                                                            if (pDel && pDel.translator) pDel.translator.state = !!p;
                                                     }
                                             }
                                     }
