@@ -196,7 +196,7 @@ new_action_pads = '''			Item {
 			ActionPads {
 				firstPadNote: 15
 				ledType: LedType.Simple
-				enabled: !customPadBankTracker.cueBank2Active
+				enabled: !customPadBankTracker.cueBank2Active && !(deckConfig.name === "Left" ? momentaryKeyShift.eightCue1 : momentaryKeyShift.eightCue2)
 			}
 			Item {
 				id: beatJumpZeroGuard
@@ -308,9 +308,77 @@ new_action_pads = '''			Item {
 						channel: deckConfig.midiChannel; note: modelData.shiftNote; enabled: autoLoopShiftGate || stemsShiftGate
 						output: QtObject { function setValue(c, p, e) { if (e) handlePad(p); } }
 					}
-				}
-			}'''
+                            }
+                    }
+                    Item {
+                            id: eightCueDeckController
+                            readonly property bool active8Cue: deckConfig.name === "Left" ? momentaryKeyShift.eightCue1 : momentaryKeyShift.eightCue2
+                            Timer {
+                                    id: eightCueLedTimer
+                                    interval: 60
+                                    repeat: false
+                                    onTriggered: {
+                                            var v = eightCueDeckController.active8Cue ? 127 : 0;
+                                            device.sendSimpleColor(deckConfig.midiChannel, 11, v);
+                                            device.sendSimpleColor(deckConfig.midiChannel, 12, v);
+                                            device.sendSimpleColor(deckConfig.midiChannel, 14, v);
+                                            device.sendSimpleColor(deckConfig.midiChannel, 13, v);
+                                            device.sendSimpleColor(deckConfig.midiChannel, 15, v);
+                                            device.sendSimpleColor(deckConfig.midiChannel, 16, v);
+                                            device.sendSimpleColor(deckConfig.midiChannel, 17, v);
+                                            device.sendSimpleColor(deckConfig.midiChannel, 18, v);
+                                    }
+                            }
+                            onActive8CueChanged: {
+                                    eightCueLedTimer.restart();
+                            }
+                            Repeater {
+                                    model: [
+                                            { note: 11, cueNum: 1 },
+                                            { note: 12, cueNum: 2 },
+                                            { note: 14, cueNum: 3 },
+                                            { note: 13, cueNum: 4 },
+                                            { note: 15, cueNum: 5 },
+                                            { note: 16, cueNum: 6 },
+                                            { note: 17, cueNum: 7 },
+                                            { note: 18, cueNum: 8 }
+                                    ]
+                                    ValueNoteAssignment {
+                                            channel: deckConfig.midiChannel
+                                            note: modelData.note
+                                            enabled: eightCueDeckController.active8Cue
+                                            output: QtObject {
+                                                    function setValue(c, p, e) {
+                                                            if (!e) return;
+                                                            if (globalConfig.shift) {
+                                                                    var pDel = Planck.getProperty(deckConfig.activeDeckTrackPath + "ClearQuickCue" + modelData.cueNum);
+                                                                    if (pDel && pDel.translator) pDel.translator.state = !!p;
+                                                            } else {
+                                                                    var pCue = Planck.getProperty(deckConfig.activeDeckTrackPath + "QuickCue" + modelData.cueNum);
+                                                                    if (pCue && pCue.translator) pCue.translator.state = !!p;
+                                                            }
+                                                    }
+                                            }
+                                    }
+                            }
+                    }'''
+txt = re.sub(
+    r'PadModeSelect\s*\{[\s\S]*?ListElement\s*\{\s*note:\s*13\s*\}\s*\}\s*\}',
+    """PadModeSelect {
+                                enabled: !(deckConfig.name === "Left" ? momentaryKeyShift.eightCue1 : momentaryKeyShift.eightCue2)
+                                ledType: LedType.Simple
+                                buttonsModel: ListModel {
+                                        ListElement { note: 11 }
+                                        ListElement { note: 12 }
+                                        ListElement { note: 14 }
+                                        ListElement { note: 13 }
+                                }
+                        }""",
+    txt,
+    count=0
+)
 txt, n6 = re.subn(r'ActionPads\s*\{[\s\S]*?\}', new_action_pads, txt, count=0)
+
 assert n6 >= 1, f"Expected ActionPads replacement, got {n6}"
 
 fx_end_block = '''
@@ -489,13 +557,43 @@ txt = txt.rstrip()[:-1] + '''
 
         property int load1TapCount: 0
         property int load2TapCount: 0
+        property bool load1Held5sTriggered: false
+        property bool load2Held5sTriggered: false
+
+        Timer {
+                id: holdLoad1_5sTimer
+                interval: 5000
+                repeat: false
+                onTriggered: {
+                        if (globalConfig.shift) {
+                                load1Held5sTriggered = true;
+                                load1TapTimer.stop();
+                                load1TapCount = 0;
+                                momentaryKeyShift.eightCue1 = !momentaryKeyShift.eightCue1;
+                        }
+                }
+        }
+
+        Timer {
+                id: holdLoad2_5sTimer
+                interval: 5000
+                repeat: false
+                onTriggered: {
+                        if (globalConfig.shift) {
+                                load2Held5sTriggered = true;
+                                load2TapTimer.stop();
+                                load2TapCount = 0;
+                                momentaryKeyShift.eightCue2 = !momentaryKeyShift.eightCue2;
+                        }
+                }
+        }
 
         Timer {
                 id: load1TapTimer
                 interval: 260
                 repeat: false
                 onTriggered: {
-                        if (load1TapCount === 1 && globalConfig.shift) {
+                        if (load1TapCount === 1 && globalConfig.shift && !load1Held5sTriggered) {
                                 momentaryKeyShift.eqModeOverride1 = 1;
                                 momentaryKeyShift.eqModeOverride2 = 1;
                         }
@@ -508,7 +606,7 @@ txt = txt.rstrip()[:-1] + '''
                 interval: 260
                 repeat: false
                 onTriggered: {
-                        if (load2TapCount === 1 && globalConfig.shift) {
+                        if (load2TapCount === 1 && globalConfig.shift && !load2Held5sTriggered) {
                                 momentaryKeyShift.eqModeOverride1 = 2;
                                 momentaryKeyShift.eqModeOverride2 = 2;
                         }
@@ -523,7 +621,10 @@ txt = txt.rstrip()[:-1] + '''
                 output: QtObject {
                         function setValue(c, p, e) {
                                 if (prepareAreaGuard.pAddPrep && prepareAreaGuard.pAddPrep.translator) prepareAreaGuard.pAddPrep.translator.state = false;
-                                if (e && p) {
+                                if (!e) return;
+                                if (p) {
+                                        load1Held5sTriggered = false;
+                                        holdLoad1_5sTimer.restart();
                                         load1TapCount += 1;
                                         if (load1TapCount >= 2) {
                                                 load1TapTimer.stop();
@@ -532,6 +633,8 @@ txt = txt.rstrip()[:-1] + '''
                                         } else {
                                                 load1TapTimer.restart();
                                         }
+                                } else {
+                                        holdLoad1_5sTimer.stop();
                                 }
                         }
                 }
@@ -544,7 +647,10 @@ txt = txt.rstrip()[:-1] + '''
                 output: QtObject {
                         function setValue(c, p, e) {
                                 if (prepareAreaGuard.pAddPrep && prepareAreaGuard.pAddPrep.translator) prepareAreaGuard.pAddPrep.translator.state = false;
-                                if (e && p) {
+                                if (!e) return;
+                                if (p) {
+                                        load2Held5sTriggered = false;
+                                        holdLoad2_5sTimer.restart();
                                         load2TapCount += 1;
                                         if (load2TapCount >= 2) {
                                                 load2TapTimer.stop();
@@ -553,6 +659,8 @@ txt = txt.rstrip()[:-1] + '''
                                         } else {
                                                 load2TapTimer.restart();
                                         }
+                                } else {
+                                        holdLoad2_5sTimer.stop();
                                 }
                         }
                 }
@@ -560,6 +668,8 @@ txt = txt.rstrip()[:-1] + '''
 
         Item {
                 id: momentaryKeyShift
+                property bool eightCue1: false
+                property bool eightCue2: false
                 property bool shifted1: false
                 property bool shifted2: false
                 property bool deck1Stems: false
