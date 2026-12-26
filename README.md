@@ -40,5 +40,3 @@ An advanced custom-controls extension created by **Crei-G**, built on top of [th
 ## Credits
 * Custom-controls extension, QML logic, all 10 Touch FX binary unlock (`hasLimitedTouchFx = 0`), Momentary Key Shift, Instant Echo Out, Reverse-Slip code, update pop-up suppression & Club Edition boot splash by **Crei-G**
 * Built on top of the [fixstream](https://github.com) patching framework by **thykka** (including Beat Jump, 20 Main FX base, Icecast Streaming, and Custom Boot Splash).
-
-- **Per-Deck 8-Hot-Cue Matrix (`Hold SHIFT + LOAD 1 / 2` for 5s)**: Unlocks all 8 Hot Cues simultaneously per deck (Top Row `Cue / Saved Loop / Auto Loop / Roll` = Hot Cues 1–4, Bottom 4 Pads = Hot Cues 5–8, `SHIFT` = Clear; all 8 LEDs illuminate while active).
