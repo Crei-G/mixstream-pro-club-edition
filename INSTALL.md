@@ -1,4 +1,3 @@
-📖 **[Step-by-Step Build & Install Guide (Linux & Windows WSL)](INSTALL.md)**
 # Build & Installation Guide (Linux & Windows WSL)
 
 > **Compatibility Notice:** This mod is built exclusively for the **Numark Mixstream Pro (Gen 1 / `NH08`)** running **Engine OS 5.0.4**. It does **not** support the Mixstream Pro+ or Mixstream Pro Go.
@@ -26,13 +25,16 @@ Before performing any firmware update or downgrade, copy the **`Engine Library`*
 ### On Windows (via WSL2):
 1. Open the Start Menu, search for **PowerShell**, right-click it, and select **Run as Administrator**.
 2. Run:
-   ```powershell
-   wsl --install -d Ubuntu
-   ```
+
+```powershell
+wsl --install -d Ubuntu
+```
+
 3. Restart your PC. When the Ubuntu terminal opens automatically, choose a username and password.
 
 ### Install Required Build Dependencies (Ubuntu / Debian):
 Run the following command inside your Linux / Ubuntu WSL terminal:
+
 ```bash
 sudo apt update && sudo apt install -y git python3 p7zip-full cpio gzip squashfs-tools gcc make
 ```
@@ -42,10 +44,12 @@ sudo apt update && sudo apt install -y git python3 p7zip-full cpio gzip squashfs
 ## Step 4: Clone This Repository & Add the Stock `.img` File
 
 1. Clone this repository and enter the directory:
-   ```bash
- git clone https://github.com/Crei-G/mixstream-pro-club-edition.git
-   cd mixstream-pro-club-edition
-   ```
+
+```bash
+git clone https://github.com/Crei-G/mixstream-pro-club-edition.git
+cd mixstream-pro-club-edition
+```
+
 2. Copy **`MIXSTREAMPRO-5.0.4-Update.img`** into the `mixstream-pro-club-edition` folder:
    * **Windows WSL Tip:** Open Windows File Explorer, type **`\\wsl$`** into the address bar, navigate to **`Ubuntu` → `home` → `<your-username>` → `mixstream-pro-club-edition`**, and drag & drop **`MIXSTREAMPRO-5.0.4-Update.img`** directly into the folder.
 
@@ -54,10 +58,12 @@ sudo apt update && sudo apt install -y git python3 p7zip-full cpio gzip squashfs
 ## Step 5: Build the Patched Firmware Image
 
 Run the build script inside your terminal:
+
 ```bash
 chmod +x patch.sh mods/*/apply.sh tools/*.sh
 sudo ./patch.sh MIXSTREAMPRO-5.0.4-Update.img
 ```
+
 Once finished (usually 1–2 minutes), the newly patched `.img` file will appear right inside the same directory.
 
 ---
