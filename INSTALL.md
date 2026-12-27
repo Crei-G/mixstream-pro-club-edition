@@ -1,3 +1,4 @@
+📖 **[Step-by-Step Build & Install Guide (Linux & Windows WSL)](INSTALL.md)**
 # Build & Installation Guide (Linux & Windows WSL)
 
 > **Compatibility Notice:** This mod is built exclusively for the **Numark Mixstream Pro (Gen 1 / `NH08`)** running **Engine OS 5.0.4**. It does **not** support the Mixstream Pro+ or Mixstream Pro Go.
