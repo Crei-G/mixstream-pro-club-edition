@@ -68,22 +68,24 @@ Once finished (usually 1–2 minutes), the newly patched `.img` file will appear
 
 ---
 
-## Step 6: Flash to Your Mixstream Pro via USB Stick
+## Step 6: Flash to Your Mixstream Pro via USB Stick or SD Card
 
-1. Copy the newly generated patched `.img` file to the **root directory** of a **FAT32** or **exFAT** formatted USB drive.
-2. Power on your **Numark Mixstream Pro (Gen 1)**.
+1. Copy the newly generated patched `.img` file to the **root directory** of a **FAT32** or **exFAT** formatted USB drive or SD card.
+2. Power on your **Numark Mixstream Pro (Gen 1)** with the USB drive or SD card inserted.
 3. Swipe down from the top of the touchscreen to open **Control Center → Settings → About / Update → Firmware Update → Reboot**.
-4. Insert the USB drive when prompted and wait until the progress bar finishes and the unit reboots into the **Club Edition** startup screen.
+4. Once the unit boots into the **Update Mode** screen (which defaults to PC mode), tap **Options** on the touchscreen so it installs from your **USB / SD** drive, and wait until the progress bar finishes and the unit reboots into the **Club Edition** startup screen.
 
 ---
 
 ## How to Revert to Stock / Emergency Recovery
 
 ### Return to Official Stock Engine OS 5.0.4:
-* Copy the **unmodded** official **`MIXSTREAMPRO-5.0.4-Update.img`** onto a FAT32/exFAT USB stick and run a standard firmware update via **Control Center → Settings → About / Update → Firmware Update**.
+1. Copy the **unmodded** official **`MIXSTREAMPRO-5.0.4-Update.img`** onto a **FAT32** or **exFAT** USB stick or SD card and insert it into the unit.
+2. Reboot into **Firmware Update** mode (**Control Center → Settings → About / Update → Firmware Update → Reboot**).
+3. On the **Update Mode** screen, tap **Options** to flash the stock `.img` from your **USB / SD** drive *(Note: tapping **Demo** on the Update Mode screen simply exits Update Mode and boots back into your current system without flashing)*.
 
-### Emergency Hardware Recovery Mode (PC Update Mode):
-* If you ever need to force the unit into PC Update Mode during startup:
+### Emergency Hardware Recovery Mode (Update Mode):
+* If you ever need to force the unit into Update Mode during startup:
   1. Power off the Mixstream Pro completely.
   2. Hold down all three Pad Mode buttons **`CUE` + `SAVED LOOP` + `AUTO LOOP`** simultaneously.
-  3. Power the unit back on while holding those three buttons.
+  3. Power the unit back on while holding those three buttons (then tap **Options** on screen to flash from USB/SD, or **Demo** to exit back to normal boot).
