@@ -1,6 +1,6 @@
 # Club Edition for EngineX OS 5.4.0.5
 
-Ports all custom performance controls by **Crei-G** (built on `thykka/fixstream` QML tools) onto **EngineX OS 5.4.0.5**, while keeping the original EngineX OS boot splash intact.
+Ports all custom performance controls by **Crei-G** (built on `thykka/fixstream` QML tools) onto **EngineX OS 5.4.0.5**, including the custom Club Edition hardware-callout boot splash
 
 ## Supported Devices
 Download the official **EngineX OS 5.4.0.5** base update `.img` matching your hardware:
@@ -12,14 +12,14 @@ Download the official **EngineX OS 5.4.0.5** base update `.img` matching your ha
 
 ### 1. Requirements (Linux / WSL)
 Make sure Python 3, `xz-utils`, and `e2fsprogs` (`debugfs`, `e2fsck`) are installed:
-```bash
+```Bash 
 sudo apt update && sudo apt install -y python3 xz-utils e2fsprogs
 ```
 
 ### 2. Build the Patched Image
 Clone this repository, enter the folder, and run the builder with your downloaded EngineX `.img`:
-```bash
-git clone https://github.com
+```Bash
+git clone https://github.com/Crei-G/mixstream-pro-club-edition.git
 cd mixstream-pro-club-edition
 python3 enginex/build_enginex.py /path/to/EngineX-OS-Update.img
 ```
