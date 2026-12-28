@@ -1,3 +1,5 @@
+> **NEW — EngineX OS 5.4.0.5 Edition:** Want to run Club Edition v1.3.0 Gold on **EngineX OS 5.4.0.5** (Mixstream Pro, Pro+, and Pro Go)? Check out the [`enginex/`](enginex/) folder!
+
 > **Library Safety Tip:** If upgrading from an older Engine OS (2.x/3.x), copy your `Engine Library` folder from your USB/SD drive to your computer first so you can restore your database anytime if you ever downgrade.
 
 # Mixstream Pro – Club Edition Mod v1.3.0 Gold (Engine OS 5.0.4)
