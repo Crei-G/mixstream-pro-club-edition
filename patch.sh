@@ -137,8 +137,12 @@ check_inputs() {  # <stock image>
 	command -v python3 >/dev/null || die "python3 not found"
 	command -v xz >/dev/null || die "xz not found (macOS: brew install xz)"
 	[ -n "$E2" ] || die "e2fsprogs (debugfs, e2fsck, dumpe2fs) not found (macOS: brew install e2fsprogs)"
-	[ "$(sha256 "$STOCK")" = "$STOCK_SHA256" ] || die "stock image hash mismatch: $STOCK is not the stock EngineOS 5.0.4 Mixstream Pro image"
-	echo "Stock image OK"
+	if [ "${DEVICE_KEY:-NH08}" = "NH08" ]; then
+		[ "$(sha256 "$STOCK")" = "$STOCK_SHA256" ] || die "stock image hash mismatch: $STOCK is not the stock EngineOS 5.0.4 Mixstream Pro image"
+	else
+		"${AZ01[@]}" inspect "$STOCK" | grep -q "^version: 1$" || die "$STOCK is not a valid AZ01 image"
+	fi
+	echo "Stock image OK (${DEVICE_KEY:-NH08})"
 }
 
 extract_stock() {
@@ -171,7 +175,7 @@ check_rootfs() {
 	fi
 
 	step "Checking filesystem"
-	[ "$(size "$RAW")" = "$ROOTFS_SIZE" ] || die "rootfs size changed"
+	[ "$(size "$RAW")" = "$(size "$WORK/stock/rootfs.raw")" ] || die "rootfs size changed"
 	"$E2/e2fsck" -fn "$RAW"
 
 	step "Checking modes and owners"
@@ -242,6 +246,13 @@ patch_main() {
 
 	step "Checking inputs"
 	echo "Mods: ${mods[*]#[0-9][0-9]-}"
+	local compat; compat=$("${AZ01[@]}" inspect "$stock" 2>/dev/null | grep "^compatible:" || true)
+	case "$compat" in
+		*inmusic,nh10*)  DEVICE_KEY=NH10;  IMG_NAME=MIXSTREAMPROPLUS-5.0.4-Update.img ;;
+		*inmusic,nh08s*) DEVICE_KEY=NH08S; IMG_NAME=MIXSTREAMPROGO-5.0.4-Update.img ;;
+		*)               DEVICE_KEY=NH08;  IMG_NAME=MIXSTREAMPRO-5.0.4-Update.img ;;
+	esac
+	export DEVICE_KEY
 	patch_setup "${PATCH_OUT:-$ROOT/out}" "$IMG_NAME"
 	check_inputs "$stock"
 	extract_stock

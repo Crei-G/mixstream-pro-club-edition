@@ -6,7 +6,8 @@
 #      (Auto Loop pad mode: beat jump, Shift halves/doubles the size; other modes: stock nudge/range)
 
 ENGINE=/usr/Engine/Engine
-MAPPING=/usr/Engine/AssignmentFiles/PresetAssignmentFiles/NH08/NH08_Controller_Assignments.qml
+DEV=${DEVICE_KEY:-NH08}
+MAPPING=/usr/Engine/AssignmentFiles/PresetAssignmentFiles/${DEV}/${DEV}_Controller_Assignments.qml
 
 # engine-patch.py accepts only the stock Engine plus its known patches
 dbg "dump $ENGINE $FWORK/Engine.in"

@@ -6,7 +6,8 @@
 # Applies to stock files or to the beat jump mod's output; the edits don't overlap.
 
 ENGINE=/usr/Engine/Engine
-MAPPING=/usr/Engine/AssignmentFiles/PresetAssignmentFiles/NH08/NH08_Controller_Assignments.qml
+DEV=${DEVICE_KEY:-NH08}
+MAPPING=/usr/Engine/AssignmentFiles/PresetAssignmentFiles/${DEV}/${DEV}_Controller_Assignments.qml
 
 # engine-patch.py accepts only the stock Engine plus its known patches (beat jump's)
 dbg "dump $ENGINE $FWORK/Engine.in"

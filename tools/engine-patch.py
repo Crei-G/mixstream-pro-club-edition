@@ -26,13 +26,17 @@ def le32(x):
 
 # name -> [(address, stock bytes, patched bytes)]; addresses are file offsets
 PATCHES = {
-    'beat-jump': [  # in the NH08 config builder
-        (0xf6c090, le32(0xe3a03001), le32(0xe5c430d9)),  # mov r3, 1 -> strb r3, [r4, 0xd9]: hasBeatJump = 1
+    'beat-jump': [  # NH08 (Pro), NH10 (Pro+), NH08S (Pro Go) config builders
+        (0xf6c090, le32(0xe3a03001), le32(0xe5c430d9)),  # NH08:  strb r3, [r4, 0xd9]: hasBeatJump = 1
+        (0xf6cb50, le32(0xe5c46250), le32(0xe5c410d9)),  # NH10:  strb r1, [r4, 0xd9]: hasBeatJump = 1
+        (0xf6d660, le32(0xe3a03000), le32(0xe5c430d9)),  # NH08S: strb r3, [r4, 0xd9]: hasBeatJump = 1
     ],
     'dj-fx': [
         (0xf6c0d0, le32(0xe3003125), le32(0xe3a02001)),  # movw r3, 0x125 -> mov r2, 1
         (0xf6c0d4, le32(0xe3002101), le32(0xe5c42122)),  # movw r2, 0x101 -> strb r2, [r4, 0x122]: hasDJFx = 1
-        (0xf6c0dc, le32(0xe18420b3), le32(0xe320f000)),  # nop -> hasLimitedTouchFx = 0 (all Touch FX unlocked), hasNHFx stays 0
+        (0xf6c0dc, le32(0xe18420b3), le32(0xe320f000)),  # NH08:  nop -> hasLimitedTouchFx = 0, hasNHFx = 0
+        (0xf6cb54, le32(0xe5c46253), le32(0xe5c41122)),  # NH10:  strb r1, [r4, 0x122]: hasDJFx = 1
+        (0xf6d668, le32(0xe5c430da), le32(0xe5c43122)),  # NH08S: strb r3, [r4, 0x122]: hasDJFx = 1
     ],
     # In the raw Qt resource /Skins/EmbeddedCommon/Views/ControlCenter/Tabs/Preferences/Entries/DefaultBeatJump.qml:
     # the entry is shown whatever Config.device.hasAutoLoop says (false on NH08); a comment pads the line to the stock length

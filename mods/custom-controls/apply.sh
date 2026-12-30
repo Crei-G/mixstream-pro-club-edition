@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-MAPPING=/usr/Engine/AssignmentFiles/PresetAssignmentFiles/NH08/NH08_Controller_Assignments.qml
+DEV=${DEVICE_KEY:-NH08}
+MAPPING=/usr/Engine/AssignmentFiles/PresetAssignmentFiles/${DEV}/${DEV}_Controller_Assignments.qml
 dbg "dump $MAPPING $FWORK/mapping.in"
 python3 -I "$MOD/patch_qml.py" "$FWORK/mapping.in" "$FWORK/mapping"
 replace "$FWORK/mapping" "$MAPPING"
