@@ -1,4 +1,4 @@
-> **NEW — EngineX OS 5.4.0.5 & 5.4.0.6 Editions:** Want to run Club Edition v1.3.0 Gold on **EngineX OS** (Mixstream Pro, Pro+, and Pro Go)? Check out [`enginex/`](enginex/) (for 5.4.0.5) or [`enginex-5.4.0.6/`](enginex-5.4.0.6/) (for 5.4.0.6 — set Performance Mode to `Minimal`).
+> **NEW — EngineX OS 5.4.0.5 & 5.4.0.6 Editions:** Want to run Club Edition v1.3.0 Gold on **EngineX OS** (Mixstream Pro, Pro+, and Pro Go)? Check out [`enginex/`](enginex/) (for 5.4.0.5) or [`enginex-5.4.0.6/`](enginex-5.4.0.6/) (for 5.4.0.6 — set Performance Mode to `Club`).
 
 
 > **Library Safety Tip:** If upgrading from an older Engine OS (2.x/3.x), copy your `Engine Library` folder from your USB/SD drive to your computer first so you can restore your database anytime if you ever downgrade.
