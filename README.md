@@ -1,4 +1,5 @@
-> **NEW — EngineX OS 5.4.0.5 Edition:** Want to run Club Edition v1.3.0 Gold on **EngineX OS 5.4.0.5** (Mixstream Pro, Pro+, and Pro Go)? Check out the [`enginex/`](enginex/) folder!
+> **NEW — EngineX OS 5.4.0.5 & 5.4.0.6 Editions:** Want to run Club Edition v1.3.0 Gold on **EngineX OS** (Mixstream Pro, Pro+, and Pro Go)? Check out [`enginex/`](enginex/) (for 5.4.0.5) or [`enginex-5.4.0.6/`](enginex-5.4.0.6/) (for 5.4.0.6 — set Performance Mode to `Minimal`).
+
 
 > **Library Safety Tip:** If upgrading from an older Engine OS (2.x/3.x), copy your `Engine Library` folder from your USB/SD drive to your computer first so you can restore your database anytime if you ever downgrade.
 
@@ -7,9 +8,9 @@
 An advanced custom-controls extension created by **Crei-G**, built on top of [thykka/fixstream](https://github.com) for the **Numark Mixstream Pro (NH08)**.
 
 ## Unlocked & Custom Features
-* **Per-Deck 8-Hot-Cue Matrix (Hold SHIFT + LOAD 1 / 2 for 5s): Unlocks all 8 Hot Cues simultaneously per deck (Top Row Cue / Saved Loop / Auto Loop / Roll = Hot Cues 1–4, Bottom 4 Pads = Hot Cues 5–8, SHIFT = Delete; all 8 LEDs illuminate while active).
+- **Per-Deck 8-Hot-Cue Matrix (Hold `SHIFT + LOAD 1 / 2` for 5s):** Unlocks all 8 Hot Cues simultaneously per deck (Top Row `Cue` / `Saved Loop` / `Auto Loop` / `Roll` = Hot Cues 1–4, Bottom 4 Pads = Hot Cues 5–8, `SHIFT` = Delete; all 8 LEDs illuminate while active).
+- **20 Main FX (Single-Handed Direct Cycle):** Press the 4 FX buttons (`Echo`, `Flanger`, `Delay`, `Phaser`) repeatedly *without* holding `SHIFT` to cycle through all 20 Engine OS Main FX.
 
-20 Main FX (Single-Handed Direct Cycle):** Press the 4 FX buttons (`Echo`, `Flanger`, `Delay`, `Phaser`) repeatedly *without* holding `SHIFT` to cycle through all 20 Engine OS Main FX.
 
 * **Momentary Key Shift with Auto-Reset (`Hold SHIFT + FX 1–4`):**
   * **Deck 1 (Left Column):** `SHIFT + ECHO` = Key +1 semitone | `SHIFT + DELAY` = Key -1 semitone
