@@ -98,3 +98,9 @@ Once finished (usually 1–2 minutes), the newly patched `.img` file will appear
   1. Power off the unit completely.
   2. Hold down all three Pad Mode buttons **`CUE` + `SAVED LOOP` + `AUTO LOOP`** simultaneously.
   3. Power the unit back on while holding those three buttons (then tap **Options** on screen to flash from USB/SD, or **Demo** to exit back to normal boot).
+
+## Mixstream Pro+ (`NH10`) & Mixstream Pro Go (`NH08S`) — One-Time Bootloader Unlock
+
+- Unlike the original **Mixstream Pro (`NH08`)** (which accepts custom `.img` files directly via USB stick out of the box), the **Mixstream Pro+** and **Mixstream Pro Go** verify firmware signatures in their stock bootloader.
+- Before installing `MIXSTREAMPROPLUS-5.0.4-Update.img` or `MIXSTREAMPROGO-5.0.4-Update.img` via USB stick, perform the one-time PC bootloader unlock using the official step-by-step guide on **[EngineX DJ (enginexdj.com)](https://enginexdj.com)** (if you have already unlocked your bootloader for EngineX OS, you can skip this step and install the `5.0.4` `.img` directly via USB stick).
+- **Warranty Notice:** Unlocking the bootloader and installing unofficial firmware is done **at your own risk** and may void your manufacturer warranty with inMusic / Numark.
