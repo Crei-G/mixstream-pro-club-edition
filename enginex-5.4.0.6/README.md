@@ -1,4 +1,5 @@
-> **Recommended Performance Mode on EngineX OS 5.4.0.6:** Set Performance Mode to **`Minimal`** (or `Club`). Do **not** use `Ultra`, as `Ultra` disables EngineX's QML hooks needed for the `SHIFT + 2x CUE` Beat Jump pad bank.
+> **Recommended Performance Mode on EngineX OS 5.4.0.6:** Set Performance Mode to **`Club`** (or `Standard`). Do **not** use `Minimal` or `Ultra`, as they disable the QML/Stems hooks needed for the **4-Stem EQ knobs** and `SHIFT + 2x CUE` Beat Jump.
+
 
 # Club Edition for EngineX OS 5.4.0.6
 
@@ -6,9 +7,10 @@ Ports all custom performance controls by **Crei-G** (built on `thykka/fixstream`
 
 ## Supported Devices
 Download the official **EngineX OS 5.4.0.6** base update `.img` matching your hardware:
-* **Mixstream Pro (`NH08`):** `MIXSTREAMPRO-5.4.0.6-EngineX-OS-Numark-Mixstream-Pro-NH08-Update.img` *(Tested & Verified in `Minimal` mode)*
+* **Mixstream Pro (`NH08`):** `MIXSTREAMPRO-5.4.0.6-EngineX-OS-Numark-Mixstream-Pro-NH08-Update.img` *(Tested & Verified in `Club` mode)*
 * **Mixstream Pro Go (`NH08S`):** `MIXSTREAMPROGO-5.4.0.6-EngineX-OS-Numark-Mixstream-Pro-Go-NH08S-Update.img` *(Community Beta)*
 * **Mixstream Pro+ (`NH10`):** `MIXSTREAMPROPLUS-5.4.0.6-EngineX-OS-Numark-Mixstream-Pro-Plus-NH10-Update.img` *(Community Beta)*
+
 
 ## Step-by-Step Build & Installation Guide
 
