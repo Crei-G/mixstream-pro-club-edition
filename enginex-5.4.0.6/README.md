@@ -1,4 +1,4 @@
-> **Recommended Performance Mode on EngineX OS 5.4.0.6:** Set Performance Mode to **`Club`** (or `Standard`). Do **not** use `Minimal` or `Ultra`, as they disable the QML/Stems hooks needed for the **4-Stem EQ knobs** and `SHIFT + 2x CUE` Beat Jump.
+> **Required Performance Mode on EngineX OS 5.4.0.6:** Set Performance Mode strictly to **`Club`**. Do **not** use `Standard`, `Minimal`, or `Ultra`, as they disable Stems, Beat Jump, or QML hooks needed for Club Edition.
 
 
 # Club Edition for EngineX OS 5.4.0.6
