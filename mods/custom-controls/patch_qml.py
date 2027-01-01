@@ -1,4 +1,20 @@
-import sys, pathlib, re
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""
+Mixstream Pro — Club Edition v1.3.0 Gold QML Controller Patcher
+Patches NH08 / NH10 / NH08S Controller_Assignments.qml with:
+  1. Browse Encoder & 0ms Beat-FX Browse Lock (SHIFT + Browse Push)
+  2. Gear / Lighting 4-Way Reverse & Reverse-Slip Matrix
+  3. Native Slip Mode & Reverse-Slip Playhead Compensation
+  4. Stepless 4-Stem EQ (SHIFT + EQ Knobs or 1x/2x SHIFT + LOAD 1/2)
+  5. Per-Deck 8-Hot-Cue Matrix (Hold SHIFT + LOAD 1/2 for 5s)
+  6. Instant 4-Stem Pad Mutes (Auto-Loop + SHIFT + Pads 1-4) & Direct Hot Cues
+  7. Instant Echo Out (SHIFT + FX Paddle) & Momentary Key Shift (SHIFT + FX 1-4)
+"""
+
+import pathlib
+import re
+import sys
 
 txt = pathlib.Path(sys.argv[1]).read_text()
 for imp in ["import Planck 1.0", "import InputAssignment 0.1", "import OutputAssignment 0.1"]:
@@ -301,11 +317,11 @@ new_action_pads = '''			Item {
 						else if (stemsShiftGate) { if (pCue && pCue.translator) pCue.translator.state = !!pressed; }
 					}
 					ValueNoteAssignment {
-						channel: deckConfig.midiChannel; note: modelData.note; enabled: (autoLoopShiftGate || stemsShiftGate) && !(deckConfig.name === "Left" ? momentaryKeyShift.eightCue1 : momentaryKeyShift.eightCue2)
+						channel: deckConfig.midiChannel; note: modelData.note; enabled: autoLoopShiftGate || stemsShiftGate
 						output: QtObject { function setValue(c, p, e) { if (e) handlePad(p); } }
 					}
 					ValueNoteAssignment {
-						channel: deckConfig.midiChannel; note: modelData.shiftNote; enabled: (autoLoopShiftGate || stemsShiftGate) && !(deckConfig.name === "Left" ? momentaryKeyShift.eightCue1 : momentaryKeyShift.eightCue2)
+						channel: deckConfig.midiChannel; note: modelData.shiftNote; enabled: autoLoopShiftGate || stemsShiftGate
 						output: QtObject { function setValue(c, p, e) { if (e) handlePad(p); } }
 					}
                             }
@@ -330,10 +346,6 @@ new_action_pads = '''			Item {
                                     }
                             }
                             onActive8CueChanged: {
-                                    if (active8Cue) {
-                                            var pPadMode = Planck.getProperty(deckConfig.activeDeckPath + "PadMode");
-                                            if (pPadMode && pPadMode.translator) pPadMode.translator.value = 0;
-                                    }
                                     eightCueLedTimer.restart();
                             }
                             Repeater {
@@ -350,40 +362,17 @@ new_action_pads = '''			Item {
                                     ValueNoteAssignment {
                                             channel: deckConfig.midiChannel
                                             note: modelData.note
-                                            enabled: eightCueDeckController.active8Cue && !globalConfig.shift
+                                            enabled: eightCueDeckController.active8Cue
                                             output: QtObject {
                                                     function setValue(c, p, e) {
                                                             if (!e) return;
-                                                            var pCue = Planck.getProperty(deckConfig.activeDeckTrackPath + "QuickCue" + modelData.cueNum);
-                                                            if (pCue && pCue.translator) pCue.translator.state = !!p;
-                                                    }
-                                            }
-                                    }
-                            }
-                            Repeater {
-                                    model: [
-                                            { note: 11, cueNum: 1 },
-                                            { note: 12, cueNum: 2 },
-                                            { note: 14, cueNum: 3 },
-                                            { note: 13, cueNum: 4 },
-                                            { note: 23, cueNum: 5 },
-                                            { note: 24, cueNum: 6 },
-                                            { note: 25, cueNum: 7 },
-                                            { note: 26, cueNum: 8 },
-                                            { note: 15, cueNum: 5 },
-                                            { note: 16, cueNum: 6 },
-                                            { note: 17, cueNum: 7 },
-                                            { note: 18, cueNum: 8 }
-                                    ]
-                                    ValueNoteAssignment {
-                                            channel: deckConfig.midiChannel
-                                            note: modelData.note
-                                            enabled: eightCueDeckController.active8Cue && globalConfig.shift
-                                            output: QtObject {
-                                                    function setValue(c, p, e) {
-                                                            if (!e) return;
-                                                            var pDel = Planck.getProperty(deckConfig.activeDeckPath + "Pads/Pad" + modelData.cueNum + "/ShiftAction");
-                                                            if (pDel && pDel.translator) pDel.translator.state = !!p;
+                                                            if (globalConfig.shift) {
+                                                                    var pDel = Planck.getProperty(deckConfig.activeDeckTrackPath + "ClearQuickCue" + modelData.cueNum);
+                                                                    if (pDel && pDel.translator) pDel.translator.state = !!p;
+                                                            } else {
+                                                                    var pCue = Planck.getProperty(deckConfig.activeDeckTrackPath + "QuickCue" + modelData.cueNum);
+                                                                    if (pCue && pCue.translator) pCue.translator.state = !!p;
+                                                            }
                                                     }
                                             }
                                     }
